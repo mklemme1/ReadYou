@@ -64,6 +64,7 @@ android {
         create("github") {
             isDefault = true
             dimension = "channel"
+            applicationIdSuffix = ".swipe"
         }
         create("fdroid") { dimension = "channel" }
         create("googlePlay") {
