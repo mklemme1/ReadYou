@@ -1,5 +1,8 @@
 package me.ash.reader.ui.page.home.reading
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -238,8 +241,35 @@ fun ReadingPage(
                                             )
                                         }
                                 ) {
+                                    // Swipe left: next article, swipe right: previous article
+                                    val swipeLeft by rememberUpdatedState {
+                                        readerState.nextArticle?.let { (id, index) ->
+                                            onLoadArticle(id, index)
+                                        }
+                                        Unit
+                                    }
+                                    val swipeRight by rememberUpdatedState {
+                                        readerState.previousArticle?.let { (id, index) ->
+                                            onLoadArticle(id, index)
+                                        }
+                                        Unit
+                                    }
+
                                     Box(
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier =
+                                            Modifier.fillMaxSize().pointerInput(Unit) {
+                                                var distance = 0f
+                                                detectHorizontalDragGestures(
+                                                    onDragStart = { distance = 0f },
+                                                    onDragEnd = {
+                                                        val threshold = size.width * 0.25f
+                                                        if (distance < -threshold) swipeLeft()
+                                                        else if (distance > threshold) swipeRight()
+                                                    },
+                                                ) { _, amount ->
+                                                    distance += amount
+                                                }
+                                            },
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Content(
