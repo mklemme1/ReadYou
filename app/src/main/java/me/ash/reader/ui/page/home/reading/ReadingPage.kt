@@ -52,6 +52,7 @@ import kotlinx.coroutines.launch
 import me.ash.reader.R
 import me.ash.reader.infrastructure.android.TextToSpeechManager
 import me.ash.reader.infrastructure.preference.LocalPullToSwitchArticle
+import me.ash.reader.infrastructure.preference.LocalSwipeToSwitchArticle
 import me.ash.reader.infrastructure.preference.LocalReadingAutoHideToolbar
 import me.ash.reader.infrastructure.preference.LocalReadingBoldCharacters
 import me.ash.reader.infrastructure.preference.LocalReadingTextLineHeight
@@ -79,6 +80,7 @@ fun ReadingPage(
     val context = LocalContext.current
     val hapticFeedback = LocalHapticFeedback.current
     val isPullToSwitchArticleEnabled = LocalPullToSwitchArticle.current.value
+    val isSwipeToSwitchArticleEnabled = LocalSwipeToSwitchArticle.current.value
     val readingUiState = viewModel.readingUiState.collectAsStateValue()
     val readerState = viewModel.readerStateStateFlow.collectAsStateValue()
     val boldCharacters = LocalReadingBoldCharacters.current
@@ -290,7 +292,8 @@ fun ReadingPage(
                                     Box(
                                         modifier =
                                             Modifier.fillMaxSize()
-                                                .pointerInput(Unit) {
+                                                .pointerInput(isSwipeToSwitchArticleEnabled) {
+                                                    if (!isSwipeToSwitchArticleEnabled) return@pointerInput
                                                     var distance = 0f
                                                     detectHorizontalDragGestures(
                                                         onDragStart = {
